@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register Voter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Register Your Fingerprint</h2>
+    <form id="regForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <button type="submit">Register Fingerprint</button>
+    </form>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    document.getElementById("regForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+
+      try {
+        // Step 1: Ask server for challenge
+        const res = await fetch("/register", { method: "POST" });
+        const options = await res.json();
+
+        // Step 2: Create fingerprint credential
+        const cred = await navigator.credentials.create({ publicKey: options });
+
+        // Step 3: Send result to server
+        const id = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        await fetch("/register/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, name, email })
+        });
+
+        document.getElementById("message").innerText = "Registration successful!";
+      } catch (err) {
+        document.getElementById("message").innerText = "Error: " + err;
+      }
+    });
+  </script>
+</body>
+</html>

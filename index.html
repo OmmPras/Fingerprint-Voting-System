@@ -1,0 +1,51 @@
+<!-- public/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fingerprint Voting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Fingerprint Voting System</h1>
+    <button id="registerBtn">Register Fingerprint</button>
+    <button id="loginBtn">Verify & Vote</button>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    async function registerFingerprint() {
+      try {
+        const res = await fetch("/register", { method: "POST" });
+        const options = await res.json();
+        const cred = await navigator.credentials.create({ publicKey: options });
+        const data = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        await fetch("/register/complete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: data })
+        });
+        document.getElementById("message").innerText = "Fingerprint registered!";
+      } catch (err) {
+        document.getElementById("message").innerText = "Error: " + err;
+      }
+    }
+
+    async function loginFingerprint() {
+      try {
+        const res = await fetch("/login", { method: "POST" });
+        const options = await res.json();
+        const assertion = await navigator.credentials.get({ publicKey: options });
+        document.getElementById("message").innerText = "Fingerprint Verified! You can vote.";
+      } catch (err) {
+        document.getElementById("message").innerText = "Error: " + err;
+      }
+    }
+
+    document.getElementById("registerBtn").onclick = registerFingerprint;
+    document.getElementById("loginBtn").onclick = loginFingerprint;
+  </script>
+</body>
+</html>

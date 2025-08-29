@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login with Fingerprint</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Verify Fingerprint</h2>
+    <button id="loginBtn">Login & Vote</button>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch("/login", { method: "POST" });
+        const options = await res.json();
+        const assertion = await navigator.credentials.get({ publicKey: options });
+        document.getElementById("message").innerText = "Fingerprint Verified! You can now vote.";
+      } catch (err) {
+        document.getElementById("message").innerText = "Error: " + err;
+      }
+    });
+  </script>
+</body>
+</html>
